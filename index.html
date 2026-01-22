@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Biodiesel Recipe Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .input-section, .output-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .input-group .description {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1.1em;
+            transition: all 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .unit-toggle {
+            display: flex;
+            background: #e9ecef;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .unit-toggle button {
+            padding: 10px 20px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .unit-toggle button.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .result-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .result-value {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+        }
+
+        .info-box h4 {
+            color: #1976D2;
+            margin-bottom: 8px;
+        }
+
+        .info-box p {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .cost-section {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+        }
+
+        .cost-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .cost-input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cost-input-group label {
+            font-size: 0.9em;
+            margin-bottom: 5px;
+            color: #666;
+        }
+
+        .cost-input-group input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .cost-inputs {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .warning {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+        }
+
+        .warning h4 {
+            color: #c62828;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌿 Advanced Biodiesel Calculator</h1>
+            <p>Professional recipe calculator with cost analysis and safety guidelines</p>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <h2 class="section-title">Input Parameters</h2>
+
+                <div class="input-group">
+                    <label>Oil Volume</label>
+                    <div class="description">How much oil will you process?</div>
+                    <div class="input-wrapper">
+                        <input type="number" id="oilAmount" value="10" min="0" step="0.1">
+                        <div class="unit-toggle">
+                            <button class="active" onclick="setOilUnit('liters')">Liters</button>
+                            <button onclick="setOilUnit('gallons')">Gallons</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Methanol Ratio</label>
+                    <div class="description">Percentage of methanol per unit of oil (typically 20%)</div>
+                    <div class="input-wrapper">
+                        <input type="number" id="methanolRatio" value="20" min="0" max="100" step="1">
+                        <span style="font-weight: 600; color: #667eea;">%</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Base Catalyst Amount</label>
+                    <div class="description">Standard catalyst needed (7 g/L for KOH, 5 g/L for NaOH)</div>
+                    <div class="input-wrapper">
+                        <input type="number" id="baseLye" value="7" min="0" step="0.1">
+                        <span style="font-weight: 600; color: #667eea;">g/L</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Titration Value</label>
+                    <div class="description">Acid value from titration test</div>
+                    <div class="input-wrapper">
+                        <input type="number" id="titration" value="3" min="0" step="0.1">
+                        <span style="font-weight: 600; color: #667eea;">g/L</span>
+                    </div>
+                </div>
+
+                <div class="cost-section">
+                    <h4>💰 Cost Analysis (Optional)</h4>
+                    <div class="cost-inputs">
+                        <div class="cost-input-group">
+                            <label>Oil Cost per Liter ($)</label>
+                            <input type="number" id="oilCost" value="0.50" step="0.01">
+                        </div>
+                        <div class="cost-input-group">
+                            <label>Methanol Cost per Liter ($)</label>
+                            <input type="number" id="methanolCost" value="2.00" step="0.01">
+                        </div>
+                        <div class="cost-input-group">
+                            <label>Catalyst Cost per kg ($)</label>
+                            <input type="number" id="lyeCost" value="5.00" step="0.01">
+                        </div>
+                    </div>
+                </div>
+
+                <button class="calculate-btn" onclick="calculate()">Calculate Recipe</button>
+            </div>
+
+            <div class="output-section">
+                <h2 class="section-title">Your Recipe</h2>
+                
+                <div class="result-card">
+                    <h3>📊 Metric Measurements</h3>
+                    <div class="result-item">
+                        <span class="result-label">Oil</span>
+                        <span class="result-value" id="metricOil">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Methanol</span>
+                        <span class="result-value" id="metricMethanol">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Catalyst (Lye)</span>
+                        <span class="result-value" id="metricLye">-</span>
+                    </div>
+                </div>
+
+                <div class="result-card">
+                    <h3>📏 US Measurements</h3>
+                    <div class="result-item">
+                        <span class="result-label">Oil</span>
+                        <span class="result-value" id="usOil">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Methanol</span>
+                        <span class="result-value" id="usMethanol">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Catalyst (Lye)</span>
+                        <span class="result-value" id="usLye">-</span>
+                    </div>
+                </div>
+
+                <div class="result-card" id="costCard" style="display: none;">
+                    <h3>💵 Cost Breakdown</h3>
+                    <div class="result-item">
+                        <span class="result-label">Oil Cost</span>
+                        <span class="result-value" id="costOil">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Methanol Cost</span>
+                        <span class="result-value" id="costMethanol">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Catalyst Cost</span>
+                        <span class="result-value" id="costLye">-</span>
+                    </div>
+                    <div class="result-item" style="border-top: 2px solid #667eea; margin-top: 10px; padding-top: 15px;">
+                        <span class="result-label" style="font-size: 1.2em;">Total Cost</span>
+                        <span class="result-value" id="costTotal" style="font-size: 1.3em;">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Cost per Liter</span>
+                        <span class="result-value" id="costPerLiter">-</span>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <h4>ℹ️ About This Calculator</h4>
+                    <p>This calculator determines the precise amounts of methanol and catalyst needed for biodiesel production. The titration value accounts for free fatty acids in your oil source.</p>
+                </div>
+
+                <div class="warning">
+                    <h4>⚠️ Safety Warning</h4>
+                    <p>Biodiesel production involves hazardous chemicals. Always wear proper protective equipment, work in a well-ventilated area, and follow all safety protocols. Methanol is toxic and flammable. Lye is caustic and can cause severe burns.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let oilUnit = 'liters';
+
+        function setOilUnit(unit) {
+            oilUnit = unit;
+            document.querySelectorAll('.unit-toggle button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        function calculate() {
+            let oilAmount = parseFloat(document.getElementById('oilAmount').value) || 0;
+            const methanolRatio = parseFloat(document.getElementById('methanolRatio').value) || 0;
+            const baseLye = parseFloat(document.getElementById('baseLye').value) || 0;
+            const titration = parseFloat(document.getElementById('titration').value) || 0;
+
+            // Convert to liters if in gallons
+            if (oilUnit === 'gallons') {
+                oilAmount = oilAmount * 3.78541;
+            }
+
+            // Calculate amounts
+            const methanolLiters = oilAmount * (methanolRatio / 100);
+            const lyeGrams = (baseLye + titration) * oilAmount;
+
+            // Convert to US measurements
+            const oilGallons = oilAmount / 3.78541;
+            const methanolGallons = methanolLiters / 3.78541;
+            const lyeOunces = lyeGrams / 28.3495;
+
+            // Display metric results
+            document.getElementById('metricOil').textContent = oilAmount.toFixed(2) + ' Liters';
+            document.getElementById('metricMethanol').textContent = methanolLiters.toFixed(2) + ' Liters';
+            document.getElementById('metricLye').textContent = lyeGrams.toFixed(2) + ' grams';
+
+            // Display US results
+            document.getElementById('usOil').textContent = oilGallons.toFixed(2) + ' Gallons';
+            document.getElementById('usMethanol').textContent = methanolGallons.toFixed(3) + ' Gallons';
+            document.getElementById('usLye').textContent = lyeOunces.toFixed(2) + ' ounces';
+
+            // Calculate costs if provided
+            const oilCost = parseFloat(document.getElementById('oilCost').value) || 0;
+            const methanolCost = parseFloat(document.getElementById('methanolCost').value) || 0;
+            const lyeCost = parseFloat(document.getElementById('lyeCost').value) || 0;
+
+            if (oilCost > 0 || methanolCost > 0 || lyeCost > 0) {
+                const totalOilCost = oilAmount * oilCost;
+                const totalMethanolCost = methanolLiters * methanolCost;
+                const totalLyeCost = (lyeGrams / 1000) * lyeCost;
+                const totalCost = totalOilCost + totalMethanolCost + totalLyeCost;
+                const costPerLiter = totalCost / oilAmount;
+
+                document.getElementById('costOil').textContent = '$' + totalOilCost.toFixed(2);
+                document.getElementById('costMethanol').textContent = '$' + totalMethanolCost.toFixed(2);
+                document.getElementById('costLye').textContent = '$' + totalLyeCost.toFixed(2);
+                document.getElementById('costTotal').textContent = '$' + totalCost.toFixed(2);
+                document.getElementById('costPerLiter').textContent = '$' + costPerLiter.toFixed(2);
+                document.getElementById('costCard').style.display = 'block';
+            } else {
+                document.getElementById('costCard').style.display = 'none';
+            }
+        }
+
+        // Calculate on page load
+        calculate();
+    </script>
+</body>
+</html>
